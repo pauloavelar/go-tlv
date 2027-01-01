@@ -73,3 +73,25 @@ func TestDecodeSingle_WhenLengthExceedsIntRange(t *testing.T) {
 		t.Errorf("bytes read = %d, want 0", read)
 	}
 }
+
+func TestDecodeSingle_LittleEndian(t *testing.T) {
+	decoder := MustCreateDecoder(2, 2, binary.LittleEndian)
+	inputLE := []byte{0x01, 0x00, 0x03, 0x00, 'a', 'b', 'c'}
+
+	node, read, err := decoder.DecodeSingle(inputLE)
+	if err != nil {
+		t.Fatalf("DecodeSingle() error = %v, want nil", err)
+	}
+	if node.Tag != 1 {
+		t.Errorf("tag = %d, want 1", node.Tag)
+	}
+	if node.Length != 3 {
+		t.Errorf("length = %d, want 3", node.Length)
+	}
+	if string(node.Value) != "abc" {
+		t.Errorf("value = %q, want %q", node.Value, "abc")
+	}
+	if read != uint64(len(inputLE)) {
+		t.Errorf("bytes read = %d, want %d", read, len(inputLE))
+	}
+}
