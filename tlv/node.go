@@ -3,6 +3,7 @@ package tlv
 import (
 	"encoding/base64"
 	"encoding/binary"
+	"math"
 	"time"
 
 	"github.com/pauloavelar/go-tlv/tlv/internal/sizes"
@@ -62,6 +63,9 @@ func (n *Node) GetDate() (res time.Time, ok bool) {
 	}
 
 	epoch := n.GetPaddedUint64()
+	if epoch > math.MaxInt64 {
+		return res, false
+	}
 	return time.Unix(int64(epoch), 0).UTC(), true
 }
 

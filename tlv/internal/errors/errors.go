@@ -2,8 +2,8 @@ package errors
 
 import "fmt"
 
-func NewInvalidSizeError(field string, value, min, max uint8) error {
-	return fmt.Errorf("invalid %s size: %d (must be between %d and %d)", field, value, min, max)
+func NewInvalidSizeError(field string, value, minSize, maxSize uint8) error {
+	return fmt.Errorf("invalid %s size: %d (must be between %d and %d)", field, value, minSize, maxSize)
 }
 
 func NewLengthMismatchError(expected uint64, message []byte, minNodeSize uint8) error {
