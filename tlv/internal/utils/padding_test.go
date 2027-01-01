@@ -22,7 +22,7 @@ func TestGetPaddedUint64(t *testing.T) {
 	}
 }
 
-func TestGetPaddedUint64LittleEndian(t *testing.T) {
+func TestGetPaddedUint64_LittleEndian(t *testing.T) {
 	value := GetPaddedUint64(binary.LittleEndian, true, []byte{0x45, 0x23, 0x01})
 
 	if value != 0x012345 {
