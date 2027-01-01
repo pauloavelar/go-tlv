@@ -63,12 +63,12 @@ func TestDecodeSingle_WhenTheDataIsCorrupted(t *testing.T) {
 	}
 }
 
-func TestDecodeBytes_WhenTheDataIsCorrupted(t *testing.T) {
+func TestDecodeAll_WhenTheDataIsCorrupted(t *testing.T) {
 	corrupted := make([]byte, 0, len(data)*2-5)
 	corrupted = append(corrupted, data...)
 	corrupted = append(corrupted, data[:len(data)-5]...)
 
-	node, err := DecodeBytes(corrupted)
+	node, err := DecodeAll(corrupted)
 
 	if err == nil {
 		t.Error("expected non-nil value")
