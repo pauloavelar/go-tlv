@@ -9,21 +9,42 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  go_test:
+    name: go-test (Go ${{ matrix.go-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go-version:
+          - '1.17'
+          - stable
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: 1.19
+          go-version: ${{ matrix.go-version }}
       - run: go build ./...
       - run: go test ./... -covermode=atomic -coverprofile=coverage.out -coverpkg=./... -count=1 -race
       - uses: codecov/codecov-action@v7
+        if: matrix.go-version == 'stable'
         with:
           files: ./coverage.out
           token: ${{ secrets.CODECOV_UPLOAD_TOKEN }}
           fail_ci_if_error: true
           verbose: false
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    needs: go_test
+    if: always()
+    steps:
+      - name: Require all Go-version jobs to pass
+        run: |
+          if [ "${{ needs.go_test.result }}" != "success" ]; then
+            echo "At least one Go-version job did not succeed."
+            exit 1
+          fi
   lint:
     runs-on: ubuntu-latest
     steps:
