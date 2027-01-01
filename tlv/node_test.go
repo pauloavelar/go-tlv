@@ -106,6 +106,22 @@ func TestNode_GetDate_WhenValueIsEmpty(t *testing.T) {
 	require.Empty(t, res)
 }
 
+func TestNode_GetDate_WhenTimestampExceedsInt64(t *testing.T) {
+	timestamp := make([]byte, int(maxLenSize))
+	for i := range timestamp {
+		timestamp[i] = ^byte(0)
+	}
+	node := newNode(timestamp)
+
+	res, ok := node.GetDate()
+	if ok {
+		t.Fatal("GetDate() returned true for an unrepresentable timestamp")
+	}
+	if !res.IsZero() {
+		t.Errorf("date = %v, want zero value", res)
+	}
+}
+
 func TestNode_GetUint8(t *testing.T) {
 	scenarios := testScenarios{
 		newNode([]byte{0x02, 0xff}): {uint8(2), true},  // bigger

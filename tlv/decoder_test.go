@@ -46,3 +46,17 @@ func TestCreateDecoder_WhenTheLengthSizeIsTooBig(t *testing.T) {
 	require.NotNil(t, err)
 	require.Contains(t, err.Error(), "length size")
 }
+
+func TestDecodeSingle_WhenLengthExceedsIntRange(t *testing.T) {
+	d := MustCreateDecoder(maxTagSize, maxLenSize, binary.BigEndian)
+	input := make([]byte, int(maxTagSize+maxLenSize))
+	binary.BigEndian.PutUint64(input[int(maxTagSize):], ^uint64(0))
+
+	_, read, err := d.DecodeSingle(input)
+	if err == nil {
+		t.Fatal("DecodeSingle() returned nil error for an unrepresentable length")
+	}
+	if read != 0 {
+		t.Errorf("bytes read = %d, want 0", read)
+	}
+}
