@@ -74,7 +74,7 @@ func TestDecodeSingle_WhenLengthExceedsIntRange(t *testing.T) {
 	}
 }
 
-func TestDecodeSingleLittleEndian(t *testing.T) {
+func TestDecodeSingle_LittleEndian(t *testing.T) {
 	decoder := MustCreateDecoder(2, 2, binary.LittleEndian)
 	inputLE := []byte{0x01, 0x00, 0x03, 0x00, 'a', 'b', 'c'}
 
