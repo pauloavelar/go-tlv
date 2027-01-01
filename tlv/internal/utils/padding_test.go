@@ -21,3 +21,11 @@ func TestGetPaddedUint64(t *testing.T) {
 		t.Errorf("GetPaddedUint64() = %#x, want %#x", value, uint64(0x12345))
 	}
 }
+
+func TestGetPaddedUint64LittleEndian(t *testing.T) {
+	value := GetPaddedUint64(binary.LittleEndian, []byte{0x45, 0x23, 0x01})
+
+	if value != 0x012345 {
+		t.Errorf("GetPaddedUint64() = %#x, want %#x", value, uint64(0x012345))
+	}
+}
