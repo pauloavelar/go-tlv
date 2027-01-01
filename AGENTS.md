@@ -18,4 +18,6 @@
 
 ## Pull requests
 
+- Name branches `<type>/<short-topic>` using lowercase kebab case, such as `fix/little-endian-tlv` or `chore/upgrade-actions-lint`.
 - Keep each PR focused. When dependent changes are requested as a stack, use `gh stack` and preserve their dependency order.
+- Write each PR description about that PR's changes and the issues or advisories it addresses. Do not describe other PRs in the stack or mention future work.
