@@ -2,8 +2,6 @@ package tlv
 
 import (
 	"testing"
-
-	"github.com/stretchr/testify/require"
 )
 
 func TestNodes_HasTag_WhenTheTagIsPresent(t *testing.T) {
@@ -13,7 +11,9 @@ func TestNodes_HasTag_WhenTheTagIsPresent(t *testing.T) {
 		Node{Tag: 0x4321, Value: []byte{}},
 	}
 
-	require.True(t, nodes.HasTag(tag))
+	if !nodes.HasTag(tag) {
+		t.Errorf("HasTag(%#x) = false, want true", tag)
+	}
 }
 
 func TestNodes_HasTag_WhenTheTagIsNotPresent(t *testing.T) {
@@ -22,5 +22,7 @@ func TestNodes_HasTag_WhenTheTagIsNotPresent(t *testing.T) {
 		Node{Tag: 0x2, Value: []byte{}},
 	}
 
-	require.False(t, nodes.HasTag(0x3))
+	if nodes.HasTag(0x3) {
+		t.Error("HasTag(0x3) = true, want false")
+	}
 }

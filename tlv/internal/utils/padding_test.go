@@ -1,20 +1,23 @@
 package utils
 
 import (
+	"bytes"
 	"encoding/binary"
 	"testing"
-
-	"github.com/stretchr/testify/require"
 )
 
 func TestGetPadding(t *testing.T) {
 	padding := GetPadding(4, 2)
 
-	require.Equal(t, []byte{0, 0}, padding)
+	if want := []byte{0, 0}; !bytes.Equal(padding, want) {
+		t.Errorf("GetPadding(4, 2) = %v, want %v", padding, want)
+	}
 }
 
 func TestGetPaddedUint64(t *testing.T) {
 	value := GetPaddedUint64(binary.BigEndian, []byte{0x01, 0x23, 0x45})
 
-	require.EqualValues(t, 0x12345, value)
+	if value != 0x12345 {
+		t.Errorf("GetPaddedUint64() = %#x, want %#x", value, uint64(0x12345))
+	}
 }

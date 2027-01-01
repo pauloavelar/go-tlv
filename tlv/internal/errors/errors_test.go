@@ -2,15 +2,17 @@ package errors
 
 import (
 	"testing"
-
-	"github.com/stretchr/testify/require"
 )
 
 func TestNewInvalidSizeError(t *testing.T) {
 	err := NewInvalidSizeError("field", 1, 2, 3)
 
-	require.NotNil(t, err)
-	require.Equal(t, "invalid field size: 1 (must be between 2 and 3)", err.Error())
+	if err == nil {
+		t.Fatal("NewInvalidSizeError() returned nil")
+	}
+	if got, want := err.Error(), "invalid field size: 1 (must be between 2 and 3)"; got != want {
+		t.Errorf("error = %q, want %q", got, want)
+	}
 }
 
 func TestNewLengthMismatchError(t *testing.T) {
@@ -18,13 +20,21 @@ func TestNewLengthMismatchError(t *testing.T) {
 
 	err := NewLengthMismatchError(5, []byte("12345678"), 4)
 
-	require.NotNil(t, err)
-	require.Equal(t, expected, err.Error())
+	if err == nil {
+		t.Fatal("NewLengthMismatchError() returned nil")
+	}
+	if got := err.Error(); got != expected {
+		t.Errorf("error = %q, want %q", got, expected)
+	}
 }
 
 func TestNewMessageTooShortError(t *testing.T) {
 	err := NewMessageTooShortError([]byte("123"))
 
-	require.NotNil(t, err)
-	require.Equal(t, "message is too short (3 bytes), data may be corrupted", err.Error())
+	if err == nil {
+		t.Fatal("NewMessageTooShortError() returned nil")
+	}
+	if got, want := err.Error(), "message is too short (3 bytes), data may be corrupted"; got != want {
+		t.Errorf("error = %q, want %q", got, want)
+	}
 }

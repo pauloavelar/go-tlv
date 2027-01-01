@@ -3,8 +3,6 @@ package tlv
 import (
 	"testing"
 	"time"
-
-	"github.com/stretchr/testify/require"
 )
 
 type testScenarios map[*Node]struct {
@@ -15,7 +13,9 @@ type testScenarios map[*Node]struct {
 func TestNode_String(t *testing.T) {
 	node := Node{Raw: []byte{0x01, 0x02, 0x03, 0x04, 0x05}}
 
-	require.Equal(t, "AQIDBAU=", node.String())
+	if got := node.String(); got != "AQIDBAU=" {
+		t.Errorf("got %v, want %v", got, "AQIDBAU=")
+	}
 }
 
 func TestNode_GetNodes(t *testing.T) {
@@ -23,10 +23,18 @@ func TestNode_GetNodes(t *testing.T) {
 
 	nodes, err := node.GetNodes()
 
-	require.Nil(t, err)
-	require.NotNil(t, nodes)
-	require.Equal(t, 1, len(nodes))
-	require.Equal(t, tagMessage, nodes[0].Tag)
+	if err != nil {
+		t.Fatalf("GetNodes() error = %v, want nil", err)
+	}
+	if nodes == nil {
+		t.Fatal("GetNodes() returned nil nodes")
+	}
+	if got := len(nodes); got != 1 {
+		t.Fatalf("len(nodes) = %d, want 1", got)
+	}
+	if got := nodes[0].Tag; got != tagMessage {
+		t.Errorf("got %v, want %v", got, tagMessage)
+	}
 }
 
 func TestNode_GetNodes_WhenTheValueIsInvalid(t *testing.T) {
@@ -34,8 +42,12 @@ func TestNode_GetNodes_WhenTheValueIsInvalid(t *testing.T) {
 
 	nodes, err := node.GetNodes()
 
-	require.NotNil(t, err)
-	require.Empty(t, nodes)
+	if err == nil {
+		t.Error("expected non-nil value")
+	}
+	if len(nodes) != 0 {
+		t.Errorf("nodes = %#v, want empty", nodes)
+	}
 }
 
 func TestNode_GetBool(t *testing.T) {
@@ -51,8 +63,12 @@ func TestNode_GetBool(t *testing.T) {
 	for node, expected := range scenarios {
 		res, ok := node.GetBool()
 
-		require.Equal(t, expected.res, res)
-		require.Equal(t, expected.ok, ok)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
+		if got := ok; got != expected.ok {
+			t.Errorf("got %v, want %v", got, expected.ok)
+		}
 	}
 }
 
@@ -69,7 +85,9 @@ func TestNode_GetPaddedBool(t *testing.T) {
 	for node, expected := range scenarios {
 		res := node.GetPaddedBool()
 
-		require.Equal(t, expected.res, res)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
 	}
 }
 
@@ -83,7 +101,9 @@ func TestNode_GetString(t *testing.T) {
 	for node, expected := range scenarios {
 		res := node.GetString()
 
-		require.Equal(t, expected.res, res)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
 	}
 }
 
@@ -93,8 +113,12 @@ func TestNode_GetDate(t *testing.T) {
 
 	res, ok := node.GetDate()
 
-	require.True(t, ok)
-	require.Equal(t, date, res)
+	if !ok {
+		t.Error("got false, want true")
+	}
+	if got := res; got != date {
+		t.Errorf("got %v, want %v", got, date)
+	}
 }
 
 func TestNode_GetDate_WhenValueIsEmpty(t *testing.T) {
@@ -102,8 +126,12 @@ func TestNode_GetDate_WhenValueIsEmpty(t *testing.T) {
 
 	res, ok := node.GetDate()
 
-	require.False(t, ok)
-	require.Empty(t, res)
+	if ok {
+		t.Error("got true, want false")
+	}
+	if !res.IsZero() {
+		t.Errorf("date = %v, want zero value", res)
+	}
 }
 
 func TestNode_GetDate_WhenTimestampExceedsInt64(t *testing.T) {
@@ -134,8 +162,12 @@ func TestNode_GetUint8(t *testing.T) {
 	for node, expected := range scenarios {
 		res, ok := node.GetUint8()
 
-		require.Equal(t, expected.res, res)
-		require.Equal(t, expected.ok, ok)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
+		if got := ok; got != expected.ok {
+			t.Errorf("got %v, want %v", got, expected.ok)
+		}
 	}
 }
 
@@ -151,7 +183,9 @@ func TestNode_GetPaddedUint8(t *testing.T) {
 	for node, expected := range scenarios {
 		res := node.GetPaddedUint8()
 
-		require.Equal(t, expected.res, res)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
 	}
 }
 
@@ -168,8 +202,12 @@ func TestNode_GetUint16(t *testing.T) {
 	for node, expected := range scenarios {
 		res, ok := node.GetUint16()
 
-		require.Equal(t, expected.res, res)
-		require.Equal(t, expected.ok, ok)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
+		if got := ok; got != expected.ok {
+			t.Errorf("got %v, want %v", got, expected.ok)
+		}
 	}
 }
 
@@ -186,7 +224,9 @@ func TestNode_GetPaddedUint16(t *testing.T) {
 	for node, expected := range scenarios {
 		res := node.GetPaddedUint16()
 
-		require.Equal(t, expected.res, res)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
 	}
 }
 
@@ -204,8 +244,12 @@ func TestNode_GetUint32(t *testing.T) {
 	for node, expected := range scenarios {
 		res, ok := node.GetUint32()
 
-		require.Equal(t, expected.res, res)
-		require.Equal(t, expected.ok, ok)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
+		if got := ok; got != expected.ok {
+			t.Errorf("got %v, want %v", got, expected.ok)
+		}
 	}
 }
 
@@ -223,7 +267,9 @@ func TestNode_GetPaddedUint32(t *testing.T) {
 	for node, expected := range scenarios {
 		res := node.GetPaddedUint32()
 
-		require.Equal(t, expected.res, res)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
 	}
 }
 
@@ -247,8 +293,12 @@ func TestNode_GetUint64(t *testing.T) {
 	for node, expected := range scenarios {
 		res, ok := node.GetUint64()
 
-		require.Equal(t, expected.res, res)
-		require.Equal(t, expected.ok, ok)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
+		if got := ok; got != expected.ok {
+			t.Errorf("got %v, want %v", got, expected.ok)
+		}
 	}
 }
 
@@ -272,13 +322,17 @@ func TestNode_GetPaddedUint64(t *testing.T) {
 	for node, expected := range scenarios {
 		res := node.GetPaddedUint64()
 
-		require.Equal(t, expected.res, res)
+		if got := res; got != expected.res {
+			t.Errorf("got %v, want %v", got, expected.res)
+		}
 	}
 }
 
 func TestNode_GetUint16_WhenTheNodeIsDeclaredManually(t *testing.T) {
 	node := &Node{Value: []byte{0x12, 0x34}}
-	require.Equal(t, uint16(0x1234), node.GetPaddedUint16())
+	if got := node.GetPaddedUint16(); got != uint16(0x1234) {
+		t.Errorf("got %v, want %v", got, uint16(0x1234))
+	}
 }
 
 func newNode(value []byte) *Node {

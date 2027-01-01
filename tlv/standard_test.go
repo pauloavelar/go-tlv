@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"errors"
 	"testing"
-
-	"github.com/stretchr/testify/require"
 )
 
 type failingReader struct{}
@@ -19,11 +17,21 @@ func TestDecodeReader(t *testing.T) {
 
 	nodes, err := DecodeReader(reader)
 
-	require.Nil(t, err)
-	require.Equal(t, 1, len(nodes))
-	require.Equal(t, Tag(0x0001), nodes[0].Tag)
-	require.Equal(t, Length(71), nodes[0].Length)
-	require.Equal(t, 71, len(nodes[0].Value))
+	if err != nil {
+		t.Fatalf("DecodeReader() error = %v, want nil", err)
+	}
+	if got := len(nodes); got != 1 {
+		t.Fatalf("len(nodes) = %d, want 1", got)
+	}
+	if got := nodes[0].Tag; got != Tag(0x0001) {
+		t.Errorf("got %v, want %v", got, Tag(0x0001))
+	}
+	if got := nodes[0].Length; got != Length(71) {
+		t.Errorf("got %v, want %v", got, Length(71))
+	}
+	if got := len(nodes[0].Value); got != 71 {
+		t.Errorf("got %v, want %v", got, 71)
+	}
 }
 
 func TestDecodeReader_WhenTheReaderFails(t *testing.T) {
@@ -31,8 +39,12 @@ func TestDecodeReader_WhenTheReaderFails(t *testing.T) {
 
 	nodes, err := DecodeReader(reader)
 
-	require.NotNil(t, err)
-	require.Nil(t, nodes)
+	if err == nil {
+		t.Error("expected non-nil value")
+	}
+	if nodes != nil {
+		t.Errorf("unexpected non-nil value: %v", nodes)
+	}
 }
 
 func TestDecodeSingle_WhenTheDataIsCorrupted(t *testing.T) {
@@ -40,9 +52,15 @@ func TestDecodeSingle_WhenTheDataIsCorrupted(t *testing.T) {
 
 	node, read, err := DecodeSingle(corrupted)
 
-	require.NotNil(t, err)
-	require.Zero(t, read)
-	require.Empty(t, node)
+	if err == nil {
+		t.Error("expected non-nil value")
+	}
+	if read != 0 {
+		t.Errorf("bytes read = %d, want 0", read)
+	}
+	if node.Tag != 0 || node.Length != 0 || len(node.Value) != 0 || len(node.Raw) != 0 || node.decoder != nil {
+		t.Errorf("node = %#v, want zero value", node)
+	}
 }
 
 func TestDecodeBytes_WhenTheDataIsCorrupted(t *testing.T) {
@@ -52,6 +70,10 @@ func TestDecodeBytes_WhenTheDataIsCorrupted(t *testing.T) {
 
 	node, err := DecodeBytes(corrupted)
 
-	require.NotNil(t, err)
-	require.Nil(t, node)
+	if err == nil {
+		t.Error("expected non-nil value")
+	}
+	if node != nil {
+		t.Errorf("unexpected non-nil value: %v", node)
+	}
 }
