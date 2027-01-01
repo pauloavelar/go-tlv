@@ -3,6 +3,7 @@ package tlv
 import (
 	"encoding/binary"
 	"io"
+	"math"
 
 	"github.com/pauloavelar/go-tlv/tlv/internal/errors"
 	"github.com/pauloavelar/go-tlv/tlv/internal/utils"
@@ -105,11 +106,15 @@ func (d *decoder) DecodeSingle(data []byte) (res Node, read uint64, err error) {
 
 	tag := utils.GetPaddedUint64(d.byteOrder, data[:d.tagSize])
 	length := utils.GetPaddedUint64(d.byteOrder, data[d.tagSize:d.minNodeSize])
-	messageLength := uint64(d.minNodeSize) + length
-
-	if len(data) < int(messageLength) {
+	if length > uint64(math.MaxInt) {
 		return res, 0, errors.NewLengthMismatchError(length, data, d.minNodeSize)
 	}
+	payloadSize := int(length)
+	if payloadSize > len(data)-int(d.minNodeSize) {
+		return res, 0, errors.NewLengthMismatchError(length, data, d.minNodeSize)
+	}
+	messageLength := int(d.minNodeSize) + payloadSize
+	read = uint64(d.minNodeSize) + length
 
 	node := Node{
 		Tag:     Tag(tag),
@@ -119,7 +124,7 @@ func (d *decoder) DecodeSingle(data []byte) (res Node, read uint64, err error) {
 		decoder: d,
 	}
 
-	return node, messageLength, nil
+	return node, read, nil
 }
 
 // NewNode creates a new [Node] using the [Decoder] configuration.
