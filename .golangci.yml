@@ -4,22 +4,29 @@ run:
   issues-exit-code: 1
   tests: true
 linters:
+  default: none
   enable:
-    - exhaustive
-    - funlen
-    - gochecknoinits
-    - goconst
-    - gocritic
-    - gocyclo
-    - godot
-    - gosec
-    - lll
-    - mnd
-    - nakedret
-    - nestif
-    - unconvert
-    - unparam
-    - whitespace
+    - errcheck        # Locates unchecked errors in function returns
+    - exhaustive      # Reports non-exhaustive switch statements
+    - copyloopvar     # Finds loop variable copies that are unnecessary with modern Go semantics
+    - funlen          # Limits the max lines and statements of functions
+    - gochecknoinits  # Forbids init function declarations in packages
+    - goconst         # Enforces constants are created for repeated strings
+    - gocritic        # Offers an opinionated set of best practices
+    - gocyclo         # Analyzes code complexity (cyclomatic)
+    - godot           # Enforces comments always end with a period
+    - gosec           # Inspects source code for security problems
+    - govet           # Reports suspicious constructs such as bad printf arguments
+    - ineffassign     # Detects unused existing variable assignments
+    - lll             # Limits maximum line lengths
+    - mnd             # Forbids magic numbers from being used without declaration
+    - nakedret        # Prevents naked returns from being used in large functions
+    - nestif          # Limits the amount of nested ifs
+    - staticcheck     # Applies static analysis checks, including the former gosimple checks
+    - unconvert       # Reports unnecessary type conversions
+    - unparam         # Reports unused function parameters
+    - unused          # Detects unused variables, constants, functions, and types
+    - whitespace      # Enforces no excessive whitespace is used
   settings:
     errcheck:
       check-type-assertions: false
@@ -85,7 +92,7 @@ issues:
   new: false
 formatters:
   enable:
-    - gofmt
+    - gofmt           # Enforces Go formatting and simplifies source where possible
   settings:
     gofmt:
       simplify: true
