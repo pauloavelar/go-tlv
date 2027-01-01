@@ -24,10 +24,11 @@ type Decoder interface {
 }
 
 type decoder struct {
-	tagSize     uint8
-	lengthSize  uint8
-	minNodeSize uint8
-	byteOrder   binary.ByteOrder
+	tagSize      uint8
+	lengthSize   uint8
+	minNodeSize  uint8
+	byteOrder    binary.ByteOrder
+	littleEndian bool
 }
 
 const (
@@ -58,11 +59,17 @@ func CreateDecoder(tagSize, lengthSize uint8, byteOrder binary.ByteOrder) (Decod
 		return nil, errors.NewInvalidSizeError("length", lengthSize, minLenSize, maxLenSize)
 	}
 
+	// binary.ByteOrder exposes conversions but no way to query its byte order.
+	var byteOrderProbe [2]byte
+	byteOrderProbe[0] = 1
+	littleEndian := byteOrder.Uint16(byteOrderProbe[:]) == 1
+
 	res := &decoder{
-		tagSize:     tagSize,
-		lengthSize:  lengthSize,
-		minNodeSize: tagSize + lengthSize,
-		byteOrder:   byteOrder,
+		tagSize:      tagSize,
+		lengthSize:   lengthSize,
+		minNodeSize:  tagSize + lengthSize,
+		byteOrder:    byteOrder,
+		littleEndian: littleEndian,
 	}
 
 	return res, nil
@@ -104,8 +111,8 @@ func (d *decoder) DecodeSingle(data []byte) (res Node, read uint64, err error) {
 		return res, 0, errors.NewMessageTooShortError(data)
 	}
 
-	tag := utils.GetPaddedUint64(d.byteOrder, data[:d.tagSize])
-	length := utils.GetPaddedUint64(d.byteOrder, data[d.tagSize:d.minNodeSize])
+	tag := utils.GetPaddedUint64(d.byteOrder, d.littleEndian, data[:d.tagSize])
+	length := utils.GetPaddedUint64(d.byteOrder, d.littleEndian, data[d.tagSize:d.minNodeSize])
 	if length > uint64(math.MaxInt) {
 		return res, 0, errors.NewLengthMismatchError(length, data, d.minNodeSize)
 	}

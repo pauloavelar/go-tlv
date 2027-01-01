@@ -15,7 +15,7 @@ func TestGetPadding(t *testing.T) {
 }
 
 func TestGetPaddedUint64(t *testing.T) {
-	value := GetPaddedUint64(binary.BigEndian, []byte{0x01, 0x23, 0x45})
+	value := GetPaddedUint64(binary.BigEndian, false, []byte{0x01, 0x23, 0x45})
 
 	if value != 0x12345 {
 		t.Errorf("GetPaddedUint64() = %#x, want %#x", value, uint64(0x12345))
@@ -23,7 +23,7 @@ func TestGetPaddedUint64(t *testing.T) {
 }
 
 func TestGetPaddedUint64LittleEndian(t *testing.T) {
-	value := GetPaddedUint64(binary.LittleEndian, []byte{0x45, 0x23, 0x01})
+	value := GetPaddedUint64(binary.LittleEndian, true, []byte{0x45, 0x23, 0x01})
 
 	if value != 0x012345 {
 		t.Errorf("GetPaddedUint64() = %#x, want %#x", value, uint64(0x012345))
